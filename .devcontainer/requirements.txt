@@ -1,0 +1,9 @@
+# Everything the course needs in the Codespace, installed once when it is created.
+# The app's own list is work/requirements.txt (from session 3 on).
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.9
+pytest==9.2.0
+httpx2==2.18.1
+mkdocs-material==9.8.2

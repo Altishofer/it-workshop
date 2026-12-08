@@ -1,0 +1,46 @@
+# CI (continuous integration): every pull request runs the tests in work/.
+# Before session 5 there are no tests yet; then the test job is skipped, not red.
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+    outputs:
+      tested:
+        description: "'true' when the tests ran and passed"
+        value: ${{ jobs.test.outputs.tested }}
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      has_tests: ${{ steps.check.outputs.has_tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -d work/tests ]; then echo "has_tests=true" >> "$GITHUB_OUTPUT"; else echo "has_tests=false" >> "$GITHUB_OUTPUT"; fi
+
+  test:
+    needs: detect
+    if: needs.detect.outputs.has_tests == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      tested: ${{ steps.done.outputs.tested }}
+    defaults:
+      run:
+        working-directory: work
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: work/requirements*.txt
+      - run: pip install -r $([ -f requirements-dev.txt ] && echo requirements-dev.txt || echo requirements.txt)
+      - run: pytest -v
+      - id: done
+        run: echo "tested=true" >> "$GITHUB_OUTPUT"

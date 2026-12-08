@@ -1,0 +1,26 @@
+# Real CVs never enter this repository.
+cvs/
+*.pdf
+*.docx
+
+# Terraform state and caches hold infrastructure details and sometimes secrets.
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+*.tfvars
+
+# Generated or local-only files
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.angular/
+site/
+todos.json
+todos.db
+.backups/
+test-results/
+playwright-report/
+.env

@@ -1,0 +1,7 @@
+frontend-*
+tests
+sql
+todos.db
+todos.json
+**/__pycache__
+.pytest_cache

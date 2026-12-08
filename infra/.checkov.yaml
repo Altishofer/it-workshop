@@ -1,0 +1,50 @@
+# Static scan of the infrastructure:  checkov -d infra --config-file infra/.checkov.yaml
+# Every check below is skipped on purpose for a short-lived course playground. Each one
+# would be switched on for a production system. Everything else must pass, in particular:
+# no public bucket or database, no wildcard IAM action and no wildcard GitHub OIDC subject.
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # No own domain, so CloudFront uses its default certificate and reaches the internal
+  # load balancer over HTTP inside AWS (named as a playground limit on the session 8 card).
+  - CKV2_AWS_42   # CloudFront custom certificate
+  - CKV_AWS_174   # CloudFront TLS 1.2 minimum (needs a custom certificate)
+  - CKV_AWS_2     # ALB listener HTTPS
+  - CKV_AWS_103   # ALB listener TLS 1.2
+  - CKV2_AWS_20   # ALB redirect HTTP to HTTPS
+  # False positive: the ALB rule admits only the CloudFront VPC-origin security group,
+  # which checkov cannot resolve because it is read through a data source.
+  - CKV_AWS_260
+  # False positive: the web ACL has the known-bad-inputs (Log4j) rule set (CKV_AWS_192
+  # passes), but checkov does not link it to the distribution across the us-east-1 provider.
+  - CKV2_AWS_47
+  # ecs:RegisterTaskDefinition and ecs:DescribeTaskDefinition have no resource-level
+  # permission in IAM, so "*" is the only possible resource. No action is a wildcard.
+  - CKV_AWS_356
+  - CKV_AWS_111
+  # Extra logs, retention, KMS keys and monitoring: cost and leftovers after the teardown.
+  - CKV2_AWS_11   # VPC flow logs
+  - CKV_AWS_18    # S3 access logging
+  - CKV_AWS_86    # CloudFront access logging
+  - CKV_AWS_91    # ALB access logging
+  - CKV_AWS_158   # CloudWatch log group KMS key (logs are encrypted by default)
+  - CKV_AWS_338   # one-year log retention
+  - CKV_AWS_65    # ECS container insights
+  - CKV_AWS_118   # RDS enhanced monitoring
+  - CKV_AWS_353   # RDS performance insights
+  - CKV_AWS_354   # RDS performance insights KMS key
+  - CKV_AWS_129   # RDS log export (would leave an unmanaged log group behind)
+  - CKV2_AWS_30   # Postgres query logging
+  - CKV_AWS_161   # RDS IAM authentication (the app uses the managed password)
+  - CKV2_AWS_62   # S3 event notifications
+  - CKV_AWS_145   # S3 KMS key (frontend bucket holds the public React build, AES-256 encrypted)
+  # Must be removable in one teardown; one copy is enough for demo data.
+  - CKV_AWS_157   # RDS Multi-AZ
+  - CKV_AWS_293   # RDS deletion protection
+  - CKV_AWS_150   # ALB deletion protection
+  - CKV_AWS_144   # S3 cross-region replication
+  - CKV_AWS_310   # CloudFront origin failover
+  - CKV2_AWS_61   # S3 lifecycle rules
+  - CKV_AWS_21    # versioning of the frontend bucket (every deploy rewrites it from Git)

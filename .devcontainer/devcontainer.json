@@ -1,0 +1,31 @@
+{
+  "name": "IT workshop",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "hostRequirements": { "cpus": 4 },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/terraform:1": {},
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "pip install --user -r .devcontainer/requirements.txt",
+  "forwardPorts": [8000, 5500, 5173, 4200, 8001],
+  "portsAttributes": {
+    "8000": { "label": "API" },
+    "5500": { "label": "Frontend: plain JS" },
+    "5173": { "label": "Frontend: React" },
+    "4200": { "label": "Frontend: Angular" },
+    "8001": { "label": "Course website preview" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "hashicorp.terraform",
+        "ms-azuretools.vscode-docker",
+        "github.vscode-github-actions"
+      ]
+    }
+  }
+}

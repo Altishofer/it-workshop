@@ -1,0 +1,38 @@
+# Two containers that work together: the API and a PostgreSQL database.
+#   docker compose up --build        start both, then open http://localhost:8000/docs
+#   docker compose down              stop them (the data stays in the volume)
+#   docker compose --profile two-copies up --build
+#                                    also start a second copy of the API on port 8001,
+#                                    like the two copies that run in AWS
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo-local-only   # fine on a laptop, never in the cloud
+      POSTGRES_DB: todo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo -d todo"]
+      interval: 2s
+      retries: 15
+
+  api: &api
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://todo:todo-local-only@db:5432/todo
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api-copy:
+    <<: *api
+    ports:
+      - "8001:8000"
+    profiles: [two-copies]
+
+volumes:
+  db-data:
