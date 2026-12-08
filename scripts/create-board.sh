@@ -17,9 +17,9 @@ esac
 
 project_title="IT Workshop progress"
 sessions=(
-  "01|Script|01-script"
+  "01|REST API|01-rest-api"
   "02|Git and GitHub|02-git"
-  "03|REST API|03-rest-api"
+  "03|The API grows up|03-api-grows"
   "04|Database and mapper|04-database"
   "05|Tests and CI|05-tests-ci"
   "06|Three frontends|06-frontends"

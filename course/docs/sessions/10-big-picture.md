@@ -10,7 +10,7 @@
 
 ## Goals
 
-- You can explain the [map](../map.md) of everything you built, from the script to the cloud.
+- You can explain the [map](../map.md) of everything you built, from the first web service to the cloud.
 - You know four topics without hands-on: [login](../concepts/login.md), [architecture styles](../concepts/architecture-styles.md), [security](../concepts/security.md) and [Kubernetes](../concepts/kubernetes.md).
 - You read real CVs and judge whether a stack fits a job ad.
 - You see that infrastructure written as code can be removed as cleanly as it was built.

@@ -10,27 +10,36 @@ git log --oneline   # the saved versions (commits) so far
 
 ## 2. Save a version
 ```bash
-git add work/todo.py
-git commit -m "Add my todo script"
+git add work/app work/requirements.txt
+git commit -m "Add my todo API"
 git log --oneline
 ```
 
 ## 3. Undo a mistake
-Delete a line in `work/todo.py` on purpose and save the file. Then:
+Delete a line in `work/app/main.py` on purpose and save the file. Then:
 ```bash
-git diff                   # shows exactly what you changed
-git restore work/todo.py   # back to the last commit
+git diff                       # shows exactly what you changed
+git restore work/app/main.py   # back to the last commit
 ```
 
 ## 4. Work on a branch
 ```bash
-git switch -c add-done-command
+git switch -c add-done-route
 ```
-Add the `done` command to `todo.py` (your facilitator shows you how), then:
+Add the route that marks a todo as done to `work/app/main.py`, and add it to the `Routes:` line at the top (your facilitator shows you how):
+```python
+@app.patch("/api/todos/{todo_id}")
+def mark_done(todo_id: int):
+    for todo in todos:
+        if todo["id"] == todo_id:
+            todo["done"] = True
+            return todo
+```
+Try it in `/docs`, then:
 ```bash
-git add work/todo.py
-git commit -m "Add done command"
-git push -u origin add-done-command
+git add work/app/main.py
+git commit -m "Add done route"
+git push -u origin add-done-route
 ```
 
 ## 5. Pull request and code review

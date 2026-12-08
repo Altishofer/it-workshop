@@ -8,11 +8,13 @@ Short videos to watch **before** each session, at most 15 minutes per session. T
 | Session | Video | Channel | Status |
 |---|---|---|---|
 | Before 1 | [Python for Beginners – Learn Coding with Python in 1 Hour](https://www.youtube.com/watch?v=kqtD5dpn9C8) | Programming with Mosh | unverified |
+| 1 | [What is an API? (in 3 minutes)](https://www.youtube.com/watch?v=s7wmiS2mSXY) | MuleSoft | unverified |
+| 1 | [What is a REST API?](https://www.youtube.com/watch?v=lsMQRaeKNDk) | IBM Technology | unverified |
+| 1 | [Bash in 100 Seconds](https://www.youtube.com/watch?v=I4EWvMFj37g) | Fireship | unverified |
 | 1 | [Python in 100 Seconds](https://www.youtube.com/watch?v=x7X9w_GIm1s) | Fireship | unverified |
 | 2 | [How GitHub works](https://www.youtube.com/watch?v=w3jLJU7DT5E) | GitHub | unverified |
 | 2 | [Git Explained in 100 Seconds](https://www.youtube.com/watch?v=hwP7WQkmECE) | Fireship | unverified |
-| 3 | [What is an API? (in 3 minutes)](https://www.youtube.com/watch?v=s7wmiS2mSXY) | MuleSoft | unverified |
-| 3 | [What is a REST API?](https://www.youtube.com/watch?v=lsMQRaeKNDk) | IBM Technology | unverified |
+| 3 | [Authentication vs Authorization](https://roadmap.sh/videos/authentication-vs-authorization-explained) | roadmap.sh | unverified |
 | 4 | [SQL Explained in 100 Seconds](https://www.youtube.com/watch?v=zsjvFFKOm3c) | Fireship | unverified |
 | 5 | [Software Testing Explained in 100 Seconds](https://www.youtube.com/watch?v=u6QfIXgjwGQ) | Fireship | unverified |
 | 5 | [DevOps CI/CD Explained in 100 Seconds](https://www.youtube.com/watch?v=scEDHsr3APg) | Fireship | unverified |

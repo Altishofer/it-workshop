@@ -20,8 +20,8 @@
    python -m sqlite3 practice.db
    ```
    Copy the blocks from `sql/exercises.sql` one at a time and watch each result.
-2. Together with your facilitator, move the API from the JSON file to the database: `app/db.py` connects, `app/models.py` describes the `todos` table as one Python class (if time runs short: `cp -r checkpoints/session-04/app work/`).
-3. Start the API as in session 3. The todos are now in `todos.db`, a **SQLite** database (a database in one file). Restart the API: the todos are still there.
+2. Together with your facilitator, move the API from memory to the database: `app/db.py` connects, `app/models.py` describes the `todos` table as one Python class (if time runs short: `cp -r checkpoints/session-04/app work/`).
+3. Start the API as in session 1. The todos are now in `todos.db`, a **SQLite** database (a database in one file). Restart the API: the todos are still there.
 4. Your facilitator explains: in session 7 and in the cloud the same code talks to **PostgreSQL**, a database server, without changing a line.
 
 ## Planned failure

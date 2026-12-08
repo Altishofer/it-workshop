@@ -14,8 +14,8 @@ You will hear words like *Python, Git, REST API, Docker, React, AWS or CI/CD* in
 A **todo list**. It starts as a few lines of code on your screen and grows a little every session until it runs in the cloud with a real web address, just like the software real companies build.
 
 ```
- Script  →  Git  →  Web service  →  Database  →  Tests  →  Web pages  →  Container  →  Cloud
-   1         2          3              4            5           6             7          8–10
+ Web service  →  Git  →  Better API  →  Database  →  Tests  →  Web pages  →  Container  →  Cloud
+      1          2         3             4            5           6             7          8–10
 ```
 
 ## How it works
@@ -35,9 +35,9 @@ A **todo list**. It starts as a few lines of code on your screen and grows a lit
 | # | Topic | What you do |
 |---|---|---|
 | – | Before you start | One hour of Python basics on video |
-| 1 | Script | A todo list in the terminal, saved to a file |
+| 1 | REST API | A small web service with FastAPI, the todos kept in memory |
 | 2 | Git and GitHub | Save versions, undo a mistake, review a change |
-| 3 | REST API | The todo list becomes a small web service |
+| 3 | The API grows up | Classes, logging, a protected route, Swagger |
 | 4 | Database | The todos move into a real database |
 | 5 | Tests and CI | Break a test on purpose, watch the pipeline go red |
 | 6 | Three frontends | The same screen in plain JavaScript, React and Angular |

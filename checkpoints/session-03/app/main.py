@@ -1,15 +1,18 @@
-"""The todo list as a web service (REST API).
+"""The todo list as a web service (REST API). The todos live in memory only.
 
-Start it with:   uvicorn app.main:app --reload
+Start it with:   ADMIN_KEY=demo uvicorn app.main:app --reload
 Then open:       http://localhost:8000/docs
 """
-import json
-from pathlib import Path
+import logging
+import os
+import secrets
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
-FILE = Path("todos.json")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("todo")
 
 app = FastAPI(title="Todo API")
 
@@ -22,21 +25,34 @@ class TodoUpdate(BaseModel):
     done: bool
 
 
-def load():
-    if FILE.exists():
-        return json.loads(FILE.read_text())
-    return []
+class Todo(BaseModel):
+    id: int
+    title: str
+    done: bool = False
 
 
-def save(todos):
-    FILE.write_text(json.dumps(todos, indent=2))
+todos: list[Todo] = []
 
 
-def find(todos, todo_id):
+def find(todo_id: int) -> Todo:
     for todo in todos:
-        if todo["id"] == todo_id:
+        if todo.id == todo_id:
             return todo
+    log.warning("Todo %s not found", todo_id)
     raise HTTPException(status_code=404, detail=f"Todo {todo_id} not found")
+
+
+# Authorization: only whoever knows the admin key may delete all todos.
+# The key comes from the environment variable ADMIN_KEY, never from the code.
+# Without ADMIN_KEY nobody may do it.
+api_key = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def require_admin(key: str | None = Security(api_key)):
+    expected = os.environ.get("ADMIN_KEY")
+    if not expected or not key or not secrets.compare_digest(key, expected):
+        log.warning("Refused: wrong or missing API key")
+        raise HTTPException(status_code=401, detail="Wrong or missing API key")
 
 
 @app.get("/api/health")
@@ -44,31 +60,35 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/api/todos")
+@app.get("/api/todos", response_model=list[Todo])
 def list_todos():
-    return load()
+    return todos
 
 
-@app.post("/api/todos", status_code=201)
+@app.post("/api/todos", status_code=201, response_model=Todo)
 def add_todo(new: NewTodo):
-    todos = load()
-    todo = {"id": max((t["id"] for t in todos), default=0) + 1, "title": new.title, "done": False}
+    todo = Todo(id=max((t.id for t in todos), default=0) + 1, title=new.title)
     todos.append(todo)
-    save(todos)
+    log.info("Added todo %s", todo.id)
     return todo
 
 
-@app.patch("/api/todos/{todo_id}")
+@app.patch("/api/todos/{todo_id}", response_model=Todo)
 def update_todo(todo_id: int, update: TodoUpdate):
-    todos = load()
-    todo = find(todos, todo_id)
-    todo["done"] = update.done
-    save(todos)
+    todo = find(todo_id)
+    todo.done = update.done
+    log.info("Todo %s done=%s", todo.id, todo.done)
     return todo
 
 
 @app.delete("/api/todos/{todo_id}", status_code=204)
 def delete_todo(todo_id: int):
-    todos = load()
-    todos.remove(find(todos, todo_id))
-    save(todos)
+    todos.remove(find(todo_id))
+    log.info("Deleted todo %s", todo_id)
+
+
+@app.delete("/api/todos", status_code=204, dependencies=[Security(require_admin)])
+def delete_all_todos():
+    count = len(todos)
+    todos.clear()
+    log.info("Deleted all %s todos", count)

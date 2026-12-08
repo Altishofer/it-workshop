@@ -1,6 +1,6 @@
 # Session 2: Git and GitHub
 
-**Time:** 1 hour. **Start:** `scripts/catch-up.sh 01`. **Result:** `todo.py` with a `done` command, merged through a pull request.
+**Time:** 1 hour. **Start:** `scripts/catch-up.sh 01`. **Result:** a route that marks a todo as done, merged through a pull request.
 
 ## Videos
 
@@ -19,7 +19,7 @@ Follow the Git exercise sheet `checkpoints/session-02/GIT-EXERCISE.md`:
 
 1. `git status`, `git add`, `git commit`: save a version.
 2. Break a line, see it with `git diff`, undo it with `git restore`.
-3. Create the branch `add-done-command`, add the `done` command, **push** (upload) it to GitHub.
+3. Create the branch `add-done-route`, add the route that marks a todo as done, **push** (upload) it to GitHub.
 4. Open a pull request, answer your facilitator's review comment, merge.
 
 ## Planned failure

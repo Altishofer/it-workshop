@@ -2,7 +2,7 @@
 
 Ten hands-on sessions that show how software is built, run and deployed, so you can place every tech word in a CV and judge whether a candidate's stack fits a job ad.
 
-One small todo app grows a layer each session: from a script on your screen to a service that runs in the cloud with a public address, a test stage and a production stage.
+One small todo app grows a layer each session: from a few lines of web service on your screen to a service that runs in the cloud with a public address, a test stage and a production stage.
 
 ## How a session works
 
@@ -21,9 +21,9 @@ Your files live in the `work/` folder. If a session goes wrong, your facilitator
 | # | Topic | What you build or see |
 |---|-------|-----------------------|
 | – | [Before session 1](pre-course.md) | One hour of Python basics on video |
-| 1 | [Script](sessions/01-script.md) | A todo list in the terminal, saved to a file |
+| 1 | [REST API](sessions/01-rest-api.md) | A small web service with FastAPI, todos kept in memory |
 | 2 | [Git and GitHub](sessions/02-git.md) | Save versions, undo a mistake, review a change |
-| 3 | [REST API](sessions/03-rest-api.md) | The todo list becomes a small web service |
+| 3 | [The API grows up](sessions/03-api-grows.md) | Classes, logging, a protected route, Swagger |
 | 4 | [Database](sessions/04-database.md) | The todos move into a real database |
 | 5 | [Tests and CI](sessions/05-tests-ci.md) | Break a test on purpose, watch the pipeline go red |
 | 6 | [Three frontends](sessions/06-frontends.md) | The same screen in plain JavaScript, React and Angular |

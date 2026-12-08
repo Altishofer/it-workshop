@@ -21,7 +21,7 @@ sed -i 's/status_code=404/status_code=400/' "$mutant/app/main.py"
 result=$(cd "$mutant" && pytest -q -p no:cacheprovider 2>&1 || true)
 rm -rf "$mutant"
 echo "$result" | grep -q '^FAILED tests/test_api.py::test_delete_missing_todo_returns_404' \
-  && echo "$result" | grep -q '1 failed, 6 passed' && echo "ok: only test_delete_missing_todo_returns_404 fails" \
+  && echo "$result" | grep -q '1 failed, 7 passed' && echo "ok: only test_delete_missing_todo_returns_404 fails" \
   || { echo "$result"; exit 1; }
 
 step "course content"

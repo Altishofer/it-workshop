@@ -3,16 +3,23 @@
 Start it with:   uvicorn app.main:app --reload
 Then open:       http://localhost:8000/docs
 """
+import logging
+import os
+import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.db import create_schema, get_session
 from app.models import Todo
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("todo")
 
 
 @asynccontextmanager
@@ -44,8 +51,22 @@ class TodoOut(BaseModel):
 def find(db: Session, todo_id: int) -> Todo:
     todo = db.get(Todo, todo_id)
     if todo is None:
+        log.warning("Todo %s not found", todo_id)
         raise HTTPException(status_code=404, detail=f"Todo {todo_id} not found")
     return todo
+
+
+# Authorization: only whoever knows the admin key may delete all todos.
+# The key comes from the environment variable ADMIN_KEY, never from the code.
+# Without ADMIN_KEY (as in the cloud) nobody may do it.
+api_key = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def require_admin(key: str | None = Security(api_key)):
+    expected = os.environ.get("ADMIN_KEY")
+    if not expected or not key or not secrets.compare_digest(key, expected):
+        log.warning("Refused: wrong or missing API key")
+        raise HTTPException(status_code=401, detail="Wrong or missing API key")
 
 
 @app.get("/api/health")
@@ -69,6 +90,7 @@ def add_todo(new: NewTodo, db: DB):
     db.add(todo)
     db.commit()
     db.refresh(todo)
+    log.info("Added todo %s", todo.id)
     return todo
 
 
@@ -78,6 +100,7 @@ def update_todo(todo_id: int, update: TodoUpdate, db: DB):
     todo.done = update.done
     db.commit()
     db.refresh(todo)
+    log.info("Todo %s done=%s", todo.id, todo.done)
     return todo
 
 
@@ -85,3 +108,11 @@ def update_todo(todo_id: int, update: TodoUpdate, db: DB):
 def delete_todo(todo_id: int, db: DB):
     db.delete(find(db, todo_id))
     db.commit()
+    log.info("Deleted todo %s", todo_id)
+
+
+@app.delete("/api/todos", status_code=204, dependencies=[Security(require_admin)])
+def delete_all_todos(db: DB):
+    count = db.execute(delete(Todo)).rowcount
+    db.commit()
+    log.info("Deleted all %s todos", count)

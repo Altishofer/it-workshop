@@ -1,6 +1,6 @@
 # Login: who are you, and what may you do?
 
-Our todo app has no login, on purpose. Almost every real application has one.
+Our todo app has no login, on purpose: only one route, *delete all todos*, asks for an API key (session 3). Almost every real application has a login.
 
 - **Authentication** answers *who are you?* Password, fingerprint, a code from a phone app (**MFA**, multi-factor authentication).
 - **Authorization** answers *what may you do?* An HR employee may read CVs; a visitor may not. Usually decided by **roles**.

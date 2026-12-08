@@ -27,7 +27,7 @@ flowchart LR
   P -- frontend --> S3
   B -- HTTPS --> CF
   CF -- "pages (session 6)" --> S3
-  CF -- "/api/* (session 3)" --> ALB --> ECS
+  CF -- "/api/* (session 1)" --> ALB --> ECS
   ECS -- "SQL (session 4)" --> RDS
   ECS --> SM
   ECS --> LOG
@@ -38,7 +38,7 @@ flowchart LR
 |---|---|---|
 | Codespace | Your workplace: editor, terminal and all tools in the browser. | 1 |
 | Repository | All code, tests and the cloud setup, with every version. | 2 |
-| API containers | The backend: the REST API in Python, two copies for safety. | 3, 7 |
+| API containers | The backend: the REST API in Python, two copies for safety. | 1, 3, 7 |
 | PostgreSQL database | Stores the todos; managed by AWS with daily backups. | 4 |
 | Pipeline | Tests every change and ships it, first to test, then to production. | 5, 8 |
 | React frontend | The screen in the browser; files in a private storage bucket. | 6 |
@@ -46,7 +46,7 @@ flowchart LR
 | CloudFront and WAF | The front door: HTTPS, fast delivery, blocks attacks. | 8, 9 |
 | Load balancer | Sends visitors to healthy API copies only. | 8, 9 |
 | Secrets store | Keeps the database password; only the API may read it. | 8 |
-| Logs | What the API and the firewall did, for finding problems. | 9 |
+| Logs | What the API and the firewall did, for finding problems. | 3, 9 |
 
 Everything exists twice: a **test stage** and a **production stage**. Only the registry is shared, so production runs exactly the image that was tested.
 

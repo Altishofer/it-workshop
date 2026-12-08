@@ -41,9 +41,9 @@ nav:
   - Start: index.md
   - Before session 1: pre-course.md
   - Sessions:
-      - 1 Script: sessions/01-script.md
+      - 1 REST API: sessions/01-rest-api.md
       - 2 Git and GitHub: sessions/02-git.md
-      - 3 REST API: sessions/03-rest-api.md
+      - 3 The API grows up: sessions/03-api-grows.md
       - 4 Database: sessions/04-database.md
       - 5 Tests and CI: sessions/05-tests-ci.md
       - 6 Three frontends: sessions/06-frontends.md
@@ -52,9 +52,9 @@ nav:
       - 9 Failure drills: sessions/09-failure-drills.md
       - 10 Big picture: sessions/10-big-picture.md
   - CV words cards:
-      - 1 Script: cards/01-script.md
+      - 1 REST API: cards/01-rest-api.md
       - 2 Git and GitHub: cards/02-git.md
-      - 3 REST API: cards/03-rest-api.md
+      - 3 The API grows up: cards/03-api-grows.md
       - 4 Database: cards/04-database.md
       - 5 Tests and CI: cards/05-tests-ci.md
       - 6 Frontends: cards/06-frontends.md

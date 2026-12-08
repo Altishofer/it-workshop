@@ -70,3 +70,12 @@ def test_search_treats_sql_as_plain_text(client):
     client.post("/api/todos", json={"title": "Read CV"})
     response = client.get("/api/todos", params={"q": "' OR 1=1--"})
     assert response.json() == []
+
+
+def test_delete_all_needs_the_admin_key(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_KEY", "demo")
+    client.post("/api/todos", json={"title": "Read CV"})
+    assert client.delete("/api/todos").status_code == 401
+    assert client.delete("/api/todos", headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.delete("/api/todos", headers={"X-API-Key": "demo"}).status_code == 204
+    assert client.get("/api/todos").json() == []
