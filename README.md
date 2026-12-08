@@ -1,97 +1,73 @@
-# IT Workshop
+# IT Workshop 👋
 
-A hands-on course that shows a colleague with no IT background how software is built, run and deployed, so she can read and judge CVs. Ten sessions of about one hour (session 6: 1.5 hours) plus a one-hour Python video before the start. One todo app grows from a terminal script to a production-style AWS deployment.
+**Learn how software is built, run and shipped, by building a small app yourself. No IT background needed.**
 
-The course pages are a website (`course/docs/`, published with GitHub Pages). Start there: [course/docs/index.md](course/docs/index.md).
+[![Open the course website](https://img.shields.io/badge/📖_Course_website-open-2ea44f?style=for-the-badge)](https://altishofer.github.io/it-workshop/)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Altishofer/it-workshop)
 
-## What is where
+You will hear words like *Python, Git, REST API, Docker, React, AWS or CI/CD* in every CV you read. After this course you know what each of them means, because you have used each one at least once. You will be able to place every word on a map and judge whether a candidate's experience fits a job ad.
 
-| Path | Content |
-|---|---|
-| `course/docs/` | Course website: session pages, CV words cards, concept cards, map, videos, glossary |
-| `course/facilitator/` | Facilitator notes per session (not part of the website, but readable in the public repo) |
-| `work/` | The learner's workspace; every exercise happens here |
-| `checkpoints/session-01..07/` | Complete reference copies of `work/` at the end of each session |
-| `scripts/catch-up.sh NN` | Resets `work/` to the end of session NN (08–10 use 07); saves the old `work/` to `.backups/` |
-| `infra/bootstrap/` | Terraform: state bucket, GitHub login to AWS (OIDC), deploy roles, shared image registry, budget alert |
-| `infra/modules/todo/` | Terraform for one stage: network, CloudFront + WAF, load balancer, ECS Fargate, RDS PostgreSQL, IAM |
-| `infra/envs/{test,prod}/` | The two stages |
-| `.github/workflows/` | `ci.yml` tests `work/` on pull requests, `deploy.yml` ships merges to test and prod, `pages.yml` publishes the website |
-| `scripts/create-board.sh` | Creates the ten session issues and the progress board |
-| `scripts/verify.sh` | Runs all local quality gates (`--all` adds Docker and browser tests) |
+---
 
-## Rules
+## What you will build
 
-- Real CVs never enter this repository or the Codespace. They are read on paper or on the facilitator's screen. `.gitignore` blocks `cvs/`, `*.pdf` and `*.docx` as a second line of defense.
-- No AWS keys anywhere. The facilitator signs in with `aws sso login`; GitHub Actions uses OpenID Connect roles.
-- The repository is public (free GitHub Pages needs it). The app holds only demo data.
-- Video links in `course/docs/videos.md` are proposals marked *unverified* until the facilitator has watched and approved them.
+A **todo list**. It starts as a few lines of code on your screen and grows a little every session until it runs in the cloud with a real web address, just like the software real companies build.
 
-## Hand-off: the facilitator's steps, in order
-
-Everything below is done by the facilitator. Nothing in this repository has been pushed or applied.
-
-1. **Create the public repo and push.**
-   ```bash
-   git init -b main
-   git add .
-   git status            # check: no CVs, no *.tfstate, no node_modules
-   git commit -m "IT workshop course"
-   gh repo create OWNER/it-workshop --public --source . --push
-   ```
-2. **Enable secret scanning with push protection, and Pages with GitHub Actions as the source.**
-   Settings → Code security → Secret Protection: enable, and enable *Push protection*.
-   Settings → Pages → Build and deployment → Source: *GitHub Actions*. Then run the *Course website* workflow once (Actions → Course website → Run workflow).
-3. **Create the `test` and `prod` environments; prod gets required reviewers and is limited to main.**
-   Add the learner as a collaborator with write access, so she can push branches.
-   Settings → Environments → New environment `test`. Then `prod`: *Required reviewers* (yourself and the learner, who approves in session 8), *Deployment branches and tags* → *Selected branches* → `main`.
-4. **Run `gh auth refresh -s project`, then the board script.**
-   ```bash
-   gh auth refresh -s project
-   scripts/create-board.sh --dry-run   # check what it will create
-   scripts/create-board.sh
-   ```
-   Then open the project and switch its layout to *Board*.
-5. **`aws sso login`, then apply bootstrap, set the role-ARN variables, apply both stages and set `DEPLOY_ENABLED` before session 8.**
-   ```bash
-   aws sso login                       # device code; no keys are stored
-   cd infra/bootstrap
-   terraform init
-   terraform apply -var github_repo=OWNER/it-workshop -var budget_email=you@example.com
-   terraform output -raw next_steps    # prints the commands below with real values
-   ```
-   Keep a copy of `infra/bootstrap/terraform.tfstate` outside the Codespace until session 10; it is the only record of the bootstrap.
-   Run the three `gh variable set` lines from `next_steps` (role ARN per environment, registry name). Then, for `test` and then `prod`:
-   ```bash
-   cd infra/envs/test
-   terraform init -backend-config="bucket=<state bucket from next_steps>"
-   terraform plan
-   terraform apply
-   terraform output -raw github_variables | bash   # sets cluster, service, bucket, CDN id
-   ```
-   Before session 8: commit the session 7 state of `work/` to `main` (`scripts/catch-up.sh 07`), then
-   ```bash
-   gh variable set DEPLOY_ENABLED --body true
-   git commit --allow-empty -m "First deploy" && git push   # or any change under work/
-   ```
-   The first run ships the first image to test; approve production. Until then the ECS services cannot start, because there is no image yet. Open both addresses (`terraform output url`) and check `/api/health`.
-   Running cost from session 8 to 10 is a few dollars per day per stage (NAT gateway, load balancer, database, WAF, containers); the budget alert e-mails you at 50% of the monthly limit.
-6. **At session 10, destroy prod, then test, then bootstrap.**
-   ```bash
-   (cd infra/envs/prod && terraform destroy)
-   (cd infra/envs/test && terraform destroy)
-   (cd infra/bootstrap && terraform destroy -var github_repo=OWNER/it-workshop -var budget_email=you@example.com)
-   gh variable set DEPLOY_ENABLED --body false
-   ```
-   The bootstrap refuses to go while a stage still has resources (the planned failure of session 10). If a VPC deletion times out, run the destroy again after a few minutes.
-
-## Working on the course
-
-```bash
-pip install -r .devcontainer/requirements.txt    # already done in a Codespace
-scripts/verify.sh            # tests, website build, Terraform validate, tflint, checkov
-scripts/verify.sh --all      # plus Docker Compose and Playwright smoke tests of the three frontends
-mkdocs serve -a 0.0.0.0:8001 # preview the website
+```
+ Script  →  Git  →  Web service  →  Database  →  Tests  →  Web pages  →  Container  →  Cloud
+   1         2          3              4            5           6             7          8–10
 ```
 
-`verify.sh` expects `pytest`, `mkdocs`, `terraform`, `tflint` and `checkov` on the PATH (`pip install checkov` for the last one), and Docker plus Node.js 24 for `--all`. The Codespace has all of them except tflint and checkov.
+## How it works
+
+| | |
+|---|---|
+| 🗓️ **10 sessions** | About one hour each (session 6 takes 1.5 hours). |
+| 🎬 **Before each session** | Watch a few short videos (15 minutes at most) and write down every word you don't understand. That list is what the session answers. |
+| ⌨️ **During the session** | You type, your facilitator sits next to you. |
+| 💥 **One planned failure** | Every session breaks something on purpose, and you fix it. That's how real IT work feels. |
+| 🃏 **After the session** | Read the session's *CV words card*: the words you can now recognize in a CV. |
+
+**Not understanding everything is fine.** Nobody in IT knows everything. The goal is to know where each word belongs.
+
+## The ten sessions
+
+| # | Topic | What you do |
+|---|---|---|
+| – | Before you start | One hour of Python basics on video |
+| 1 | Script | A todo list in the terminal, saved to a file |
+| 2 | Git and GitHub | Save versions, undo a mistake, review a change |
+| 3 | REST API | The todo list becomes a small web service |
+| 4 | Database | The todos move into a real database |
+| 5 | Tests and CI | Break a test on purpose, watch the pipeline go red |
+| 6 | Three frontends | The same screen in plain JavaScript, React and Angular |
+| 7 | Packages and containers | Put the app in a container |
+| 8 | Cloud and first rollout | Look around the AWS setup, change it, ship a change |
+| 9 | Failure drills | A missing permission, a blocked attack, a broken copy |
+| 10 | Big picture | The whole map, real CVs, and cleaning everything up |
+
+Each session has its own page on the **[course website](https://altishofer.github.io/it-workshop/)**, with videos, goals, the exercise and the CV words.
+
+## Getting started
+
+1. **Open the [course website](https://altishofer.github.io/it-workshop/)** and read *Before session 1*.
+2. **Open your workspace:** click the green **Code** button on this page → **Codespaces** → **Create codespace on main**. A code editor opens in your browser with everything installed. Nothing gets installed on your laptop.
+3. **Your files go in the `work/` folder.** That folder is yours to change.
+
+### Something went wrong? 🛟
+
+Nothing is ever lost. Each session has a clean starting point, and one command gets you there. Your old files are kept in a backup first:
+
+```bash
+scripts/catch-up.sh 03      # start as if session 3 is finished
+```
+
+## A few house rules
+
+- 🔒 **Real CVs never go into this project.** We read them on paper or on the facilitator's screen.
+- 🌍 **This project is public**, so anyone can read it. It only holds made-up demo data.
+- 🙋 **Ask anything, anytime.** There are no stupid questions in this course.
+
+---
+
+<sub>Running the course? The setup steps and technical background are in the [facilitator guide](FACILITATOR.md).</sub>

@@ -35,10 +35,10 @@ step "board script (dry run)"
 [[ $(scripts/create-board.sh --dry-run | grep -c '^## Session') -eq 10 ]] && echo "10 session issues"
 
 step "no CVs, state files or keys in the repository"
-found=$(find . -path ./node_modules -prune -o \( -name '*.pdf' -o -name '*.docx' -o -name '*.tfstate' -o -path '*/cvs/*' \) -print \
+found=$(find . \( -path ./node_modules -o -path ./.venv \) -prune -o \( -name '*.pdf' -o -name '*.docx' -o -name '*.tfstate' -o -path '*/cvs/*' \) -print \
   | grep -v node_modules || true)
 [[ -z "$found" ]] || { echo "Found: $found"; exit 1; }
-if grep -rIEn --exclude-dir={node_modules,.terraform,.git,dist,.angular} '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' .; then
+if grep -rIEn --exclude-dir={node_modules,.terraform,.git,dist,.angular,.venv} '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----)' .; then
   echo "Possible credential found"; exit 1
 fi
 echo "clean"
